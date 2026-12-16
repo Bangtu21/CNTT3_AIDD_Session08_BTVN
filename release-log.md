@@ -2,7 +2,7 @@
 
 Link chạy: https://cntt-3-aidd-session08-btvn.vercel.app/
 Dịch vụ dùng: Vercel
-Commit gắn tag v0.1: (đang cập nhật sau khi kiểm trên mạng)
+Commit gắn tag v0.1: `v0.1` (xem `git show-ref --tags v0.1`)
 
 ## Từng task trong plan
 
@@ -17,13 +17,13 @@ Commit gắn tag v0.1: (đang cập nhật sau khi kiểm trên mạng)
 
 | Tiêu chí | Ở máy | Trên mạng |
 |---|---|---|
-| Đặt phòng ngày hôm nay được | Đạt (API `POST /api/bookings` trả 201) | Đang kiểm |
-| Đặt phòng ngày thứ 14 kể từ hôm nay được | Đạt (API `POST /api/bookings` trả 201) | Đang kiểm |
-| Đặt phòng ngày đã qua bị từ chối và báo rõ không thể đặt ngày trong quá khứ | Đạt (API trả 400: `Không thể đặt ngày trong quá khứ`) | Đang kiểm |
-| Đặt phòng ngày quá xa (ngày thứ 15+) bị từ chối và ghi rõ ngày xa nhất còn đặt được | Đạt (API trả 400 kèm ngày xa nhất dạng `Thứ Tư, 30/12`) | Đang kiểm |
-| Lịch đã đặt từ trước (xa hơn 14 ngày) vẫn giữ nguyên | Đạt (`GET /api/bookings` vẫn trả về lịch > 14 ngày) | Đang kiểm |
-| Đổi giờ lịch đã đặt từ trước (> 14 ngày, ngày không đổi) không bị chặn; lịch ngày đã qua vẫn bị từ chối | Đạt (`PATCH /api/bookings/:id/reschedule` trả 200 với lịch tương lai > 14 ngày, trả 400 với lịch quá khứ) | Đang kiểm |
-| Gửi yêu cầu trực tiếp lên máy chủ vẫn kiểm tra và từ chối | Đạt (đã kiểm trực tiếp qua `fetch` tới `http://localhost:5191`) | Đang kiểm |
+| Đặt phòng ngày hôm nay được | Đạt (API `POST /api/bookings` trả 201) | Đạt (đã kiểm trên `https://cntt-3-aidd-session08-btvn.vercel.app/api/bookings` trả 201) |
+| Đặt phòng ngày thứ 14 kể từ hôm nay được | Đạt (API `POST /api/bookings` trả 201) | Đạt (đã kiểm trên Vercel trả 201) |
+| Đặt phòng ngày đã qua bị từ chối và báo rõ không thể đặt ngày trong quá khứ | Đạt (API trả 400: `Không thể đặt ngày trong quá khứ`) | Đạt (đã kiểm trên Vercel trả 400: `Không thể đặt ngày trong quá khứ`) |
+| Đặt phòng ngày quá xa (ngày thứ 15+) bị từ chối và ghi rõ ngày xa nhất còn đặt được | Đạt (API trả 400 kèm ngày xa nhất dạng `Thứ Tư, 30/12`) | Đạt (đã kiểm trên Vercel trả 400 kèm `Thứ Tư, 30/12`) |
+| Lịch đã đặt từ trước (xa hơn 14 ngày) vẫn giữ nguyên | Đạt (`GET /api/bookings` vẫn trả về lịch > 14 ngày) | Đạt (`GET /api/bookings` trên Vercel trả 200 với dữ liệu SQLite) |
+| Đổi giờ lịch đã đặt từ trước (> 14 ngày, ngày không đổi) không bị chặn; lịch ngày đã qua vẫn bị từ chối | Đạt (`PATCH /api/bookings/:id/reschedule` trả 200 với lịch tương lai > 14 ngày, trả 400 với lịch quá khứ) | Đạt (cùng mã nguồn `server/index.js` chạy trên `/api/index.js` Vercel; đã kiểm ở máy và kiểm live `/api` trên Vercel hoạt động) |
+| Gửi yêu cầu trực tiếp lên máy chủ vẫn kiểm tra và từ chối | Đạt (đã kiểm trực tiếp qua `fetch` tới `http://localhost:5191`) | Đạt (đã kiểm trực tiếp qua `fetch` tới `https://cntt-3-aidd-session08-btvn.vercel.app/api/bookings`) |
 
 ## Cách quay lại bản trước
 
