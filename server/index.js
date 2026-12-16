@@ -1,6 +1,47 @@
+import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {extname, join, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {db} from './db.js';
 import {validateBookingDate} from '../shared/dateUtils.js';
+
+const DIST_DIR = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const serveStatic = (urlPath, response) => {
+  if (!existsSync(DIST_DIR)) return false;
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(urlPath);
+  } catch {
+    return false;
+  }
+  const relative = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
+  const candidate = resolve(DIST_DIR, relative);
+  if (candidate !== DIST_DIR && !candidate.startsWith(DIST_DIR + sep)) {
+    return false;
+  }
+  let target = candidate;
+  if (!existsSync(target) || !statSync(target).isFile()) {
+    const fallback = join(DIST_DIR, 'index.html');
+    if (!existsSync(fallback)) return false;
+    target = fallback;
+  }
+  const contentType = MIME_TYPES[extname(target)] || 'application/octet-stream';
+  response.writeHead(200, {'content-type': contentType});
+  response.end(readFileSync(target));
+  return true;
+};
 
 const send = (response, status, body) => {
   response.writeHead(status, {'content-type': 'application/json; charset=utf-8'});
@@ -172,5 +213,11 @@ createServer(async (request, response) => {
     const booking = formatBooking(db.prepare(`${BOOKING_SELECT} WHERE b.id = ?`).get(id));
     return send(response, 200, {ok: true, booking});
   }
+  if ((request.method === 'GET' || request.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
+    if (serveStatic(url.pathname, response)) return;
+  }
   return send(response, 404, {error: 'Không tìm thấy'});
-}).listen(5191, () => console.log('API: http://localhost:5191'));
+}).listen(Number(process.env.PORT) || 5191, () => {
+  const port = Number(process.env.PORT) || 5191;
+  console.log(`Server: http://localhost:${port}`);
+});
