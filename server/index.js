@@ -49,6 +49,9 @@ const send = (response, status, body) => {
 };
 
 const readJson = async (request) => {
+  if (request.body !== undefined) {
+    return typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
+  }
   let raw = '';
   for await (const chunk of request) raw += chunk;
   return JSON.parse(raw);
@@ -91,7 +94,7 @@ const BOOKING_SELECT = `
   JOIN rooms r ON r.id = b.room_id
 `;
 
-createServer(async (request, response) => {
+export async function handleRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/rooms') {
     return send(response, 200, db.prepare('SELECT * FROM rooms').all());
@@ -217,7 +220,14 @@ createServer(async (request, response) => {
     if (serveStatic(url.pathname, response)) return;
   }
   return send(response, 404, {error: 'Không tìm thấy'});
-}).listen(Number(process.env.PORT) || 5191, () => {
+}
+
+const isMainModule =
+  process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMainModule) {
   const port = Number(process.env.PORT) || 5191;
-  console.log(`Server: http://localhost:${port}`);
-});
+  createServer(handleRequest).listen(port, () => {
+    console.log(`Server: http://localhost:${port}`);
+  });
+}
