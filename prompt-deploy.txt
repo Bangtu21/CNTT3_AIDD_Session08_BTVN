@@ -1,0 +1,1 @@
+Chuẩn bị app để đưa lên một dịch vụ web có gói miễn phí (một tiến trình Node duy nhất): npm run build rồi npm start chạy được cả giao diện lẫn API trên cổng lấy từ biến môi trường PORT. Ghi các bước đưa lên và cách quay lại bản trước vào docs/deploy.md, nêu rõ giới hạn dữ liệu SQLite. Tự chạy thử ở máy. Chưa đưa lên mạng, chưa commit.
